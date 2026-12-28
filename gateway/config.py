@@ -32,3 +32,22 @@ SANDBOX_WALL_SECONDS = float(os.getenv("SANDBOX_WALL_SECONDS", "3"))
 
 PROTOCOL_VERSION = "2026-07-28"
 SUPPORTED_MODES = ("native", "trimming", "code_mode")
+SUPPORTED_DEMO_MODES = ("replay", "live", "byok")
+SUPPORTED_LLM_PROVIDERS = ("openrouter", "groq", "gemini", "openai", "custom")
+
+# Bound the live/BYOK tool-calling loop so a runaway model cannot spin forever.
+MAX_AGENT_TURNS = int(os.getenv("MAX_AGENT_TURNS", "5"))
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
+
+
+def get_demo_mode() -> str:
+    """Read DEMO_MODE at call time so tests can switch replay/live/byok."""
+    value = os.getenv("DEMO_MODE", DEMO_MODE).strip().lower()
+    return value if value in SUPPORTED_DEMO_MODES else "replay"
+
+
+def get_max_agent_turns() -> int:
+    try:
+        return max(1, int(os.getenv("MAX_AGENT_TURNS", str(MAX_AGENT_TURNS))))
+    except ValueError:
+        return MAX_AGENT_TURNS

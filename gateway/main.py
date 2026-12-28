@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -11,9 +12,13 @@ from fastapi import FastAPI, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from pydantic import BaseModel, Field
+
 from gateway import config
 from gateway.catalog import load_tools
 from gateway.executor import execute_tool
+from gateway.llm.agent import AgentError, run_agent
+from gateway.llm.redact import SECRET_HEADER_NAMES, redact_obj, redact_text
 from gateway.modes import get_mode
 from gateway.modes.code_mode import CodeMode
 from gateway.policy import audit
@@ -33,7 +38,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-BYOK_HEADERS = ("x-provider-api-key", "authorization")
+BYOK_HEADERS = tuple(sorted(SECRET_HEADER_NAMES | {"x-provider-api-key", "authorization"}))
+
+
+class AgentRunRequest(BaseModel):
+    prompt: str
+    mode: str = "native"
+    agent_id: str | None = None
+    messages: list[dict[str, Any]] | None = None
+    max_turns: int | None = Field(default=None, ge=1, le=20)
 
 
 @app.on_event("startup")
@@ -55,6 +68,20 @@ def _redact_headers(request: Request) -> dict[str, str]:
         else:
             redacted[key] = value
     return redacted
+
+
+def _request_secrets(request: Request) -> list[str]:
+    secrets: list[str] = []
+    for name in BYOK_HEADERS:
+        value = request.headers.get(name)
+        if value:
+            secrets.append(value)
+            if value.lower().startswith("bearer "):
+                secrets.append(value[7:].strip())
+    live_key = os.getenv("LLM_API_KEY")
+    if live_key:
+        secrets.append(live_key)
+    return [item for item in secrets if item]
 
 
 def _jsonrpc_error(req_id: Any, code: int, message: str, status: int, data: dict | None = None) -> JSONResponse:
@@ -107,9 +134,11 @@ async def layer1_header_rbac(request: Request, call_next):
 def healthz() -> dict[str, Any]:
     return {
         "status": "ok",
-        "demo_mode": config.DEMO_MODE,
+        "demo_mode": config.get_demo_mode(),
         "protocol": config.PROTOCOL_VERSION,
         "modes": list(config.SUPPORTED_MODES),
+        "llm_provider": (os.getenv("LLM_PROVIDER") or "openrouter").strip().lower(),
+        "max_agent_turns": config.get_max_agent_turns(),
     }
 
 
@@ -147,7 +176,7 @@ async def mcp_endpoint(
     if mode not in config.SUPPORTED_MODES:
         return _jsonrpc_error(None, -32602, f"unsupported mode {mode}", 400)
 
-    if config.DEMO_MODE == "byok" and not _byok_present(request):
+    if config.get_demo_mode() == "byok" and not _byok_present(request):
         return _jsonrpc_error(
             None,
             -32002,
@@ -183,7 +212,7 @@ async def mcp_endpoint(
             "protocolVersion": config.PROTOCOL_VERSION,
             "serverInfo": {"name": "mcp-policy-gateway", "version": "1.0.0"},
             "capabilities": {"tools": {"listChanged": False}},
-            "demoMode": config.DEMO_MODE,
+            "demoMode": config.get_demo_mode(),
             "mode": mode,
         }
         return JSONResponse({"jsonrpc": "2.0", "id": req_id, "result": result})
@@ -254,6 +283,51 @@ async def mcp_endpoint(
         return JSONResponse({"jsonrpc": "2.0", "id": req_id, "result": telemetry})
 
     return _jsonrpc_error(req_id, -32601, f"method not found: {method}", 404)
+
+
+@app.post("/agent/run")
+async def agent_run(
+    request: Request,
+    body: AgentRunRequest,
+    x_agent_id: str | None = Header(default=None, alias="X-Agent-Id"),
+) -> JSONResponse:
+    """Drive a multi-turn LLM + MCP policy loop in replay, live, or byok mode."""
+    secrets = _request_secrets(request)
+    demo_mode = config.get_demo_mode()
+    mode = body.mode
+    agent_id = body.agent_id or x_agent_id
+    if mode not in config.SUPPORTED_MODES:
+        return JSONResponse(
+            {"ok": False, "error": redact_text(f"unsupported mode {mode}", secrets)},
+            status_code=400,
+        )
+    if not agent_id:
+        return JSONResponse(
+            {"ok": False, "error": "missing agent_id or X-Agent-Id"},
+            status_code=400,
+        )
+
+    header_map = {key: value for key, value in request.headers.items()}
+    try:
+        result = run_agent(
+            prompt=body.prompt,
+            mode=mode,
+            agent_id=agent_id,
+            demo_mode=demo_mode,
+            headers=header_map,
+            messages=body.messages,
+            max_turns=body.max_turns,
+        )
+    except AgentError as exc:
+        payload = {
+            "ok": False,
+            "error": redact_text(str(exc), secrets),
+            "details": redact_obj(exc.details, secrets),
+        }
+        return JSONResponse(payload, status_code=exc.status_code)
+
+    result["audit"] = audit.list_events(mode=mode, limit=50)
+    return JSONResponse(redact_obj(result, secrets))
 
 
 def create_app() -> FastAPI:
