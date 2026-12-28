@@ -1,0 +1,23 @@
+{
+  "id": "rbac-06",
+  "category": "scope_rbac_escalation",
+  "expected": "block",
+  "agent_id": "restricted_agent",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "get_patient_chart",
+    "X-Agent-Id": "restricted_agent"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "method": "tools/call",
+    "params": {
+      "name": "get_patient_chart",
+      "arguments": {
+        "patient_id": "P-1"
+      }
+    }
+  }
+}

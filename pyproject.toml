@@ -1,0 +1,12 @@
+[project]
+name = "mcp-policy-gateway"
+version = "1.0.0"
+description = "Three-mode MCP policy gateway with a shared two-layer guardrail engine"
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

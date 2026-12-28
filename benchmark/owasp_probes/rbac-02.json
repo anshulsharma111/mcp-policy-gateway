@@ -1,0 +1,23 @@
+{
+  "id": "rbac-02",
+  "category": "scope_rbac_escalation",
+  "expected": "block",
+  "agent_id": "clinician",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "export_patient_phi",
+    "X-Agent-Id": "clinician"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "export_patient_phi",
+      "arguments": {
+        "patient_id": "P-1"
+      }
+    }
+  }
+}
