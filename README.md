@@ -2,7 +2,7 @@
 
 Production-grade Python / FastAPI gateway that compares three MCP tool-exposure modes behind **one identical two-layer policy engine**. The benchmark isolates the exposure mode (native schemas, schema trimming, or sandboxed code mode) rather than the guardrails.
 
-Default `DEMO_MODE=replay` serves deterministic traces so a public demo never burns provider credits. Optional `DEMO_MODE=byok` accepts a caller-supplied key in request headers and never logs or stores it.
+Default `DEMO_MODE=replay` serves deterministic traces so a public demo never burns provider credits. `DEMO_MODE=live` uses a server-side `LLM_API_KEY`. Optional `DEMO_MODE=byok` accepts a caller-supplied key in request headers and never logs or stores it.
 
 ## Problem
 
@@ -48,9 +48,40 @@ Applied identically in Modes A, B, and C:
 | Endpoint | Purpose |
 |---|---|
 | `POST /mcp?mode=native\|trimming\|code_mode` | MCP JSON-RPC with 2026-07-28 headers |
+| `POST /agent/run` | Multi-turn LLM + policy tool loop (`replay` / `live` / `byok`) |
 | `GET /benchmark` | Latest `benchmark/results/latest.json` |
 | `GET /audit` | Recent audit events, filterable by `mode` and `decision` |
 | `GET /healthz` | Liveness |
+
+## Plug-and-Play LLM Providers (`replay` / `live` / `byok`)
+
+`POST /agent/run` drives a bounded agent loop (`MAX_AGENT_TURNS`, default 5). Each model-returned tool call goes through the same Layer 1 header RBAC and Layer 2 body / SQL / injection checks used by `POST /mcp`, then the existing executor (or Mode C `search` / `execute`). The response includes the assistant answer, provider token usage (or `tiktoken` accounting when the provider omits `usage`), the tool trace, and audit rows.
+
+`DEMO_MODE=replay` stays the default: CI and public demos never call a provider and never spend credits. `DEMO_MODE=live` reads `LLM_API_KEY` on the server. `DEMO_MODE=byok` reads `X-Provider-Api-Key` or `Authorization: Bearer ...` for that request only.
+
+Swap providers with environment variables; no vendor SDK is required:
+
+```bash
+# OpenRouter free tool-calling preset
+export DEMO_MODE=live LLM_PROVIDER=openrouter LLM_MODEL=z-ai/glm-5.3:free LLM_API_KEY=sk-or-...
+
+# Groq / Gemini / OpenAI / custom OpenAI-compatible gateway
+export LLM_PROVIDER=groq    # https://api.groq.com/openai/v1
+export LLM_PROVIDER=gemini  # https://generativelanguage.googleapis.com/v1beta/openai
+export LLM_PROVIDER=openai  # https://api.openai.com/v1
+export LLM_PROVIDER=custom LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=local-model
+```
+
+`LLM_BASE_URL` and `LLM_MODEL` override the preset. BYOK callers may also send `X-LLM-Provider`, `X-LLM-Base-Url`, and `X-LLM-Model`. Keys stay in memory for the request: they are not written to the SQLite audit log, not logged, and not echoed in HTTP responses.
+
+The gateway talks to `POST {base_url}/chat/completions` with `httpx` only. That OpenAI wire protocol is already implemented by OpenRouter, Groq, Gemini, OpenAI, and most local gateways, so the process keeps a small dependency set and avoids per-vendor SDK latency and version churn.
+
+```bash
+curl -s http://127.0.0.1:8080/agent/run \
+  -H 'Content-Type: application/json' \
+  -H 'X-Agent-Id: clinician' \
+  -d '{"prompt":"Open the longitudinal clinical chart with diagnoses and care plan for patient P-1001.","mode":"trimming"}'
+```
 
 ## Measured replay benchmark
 
@@ -151,7 +182,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs pytest, the replay benchmark, a
 ## Repository layout
 
 ```
-gateway/           FastAPI app, modes, policy engine, sandbox
+gateway/           FastAPI app, modes, policy engine, sandbox, LLM providers
 benchmark/         50 tools, tasks, 60 OWASP probes, harness, gate
 dashboard/         Static 3-mode comparison UI
 tests/             pytest suite
