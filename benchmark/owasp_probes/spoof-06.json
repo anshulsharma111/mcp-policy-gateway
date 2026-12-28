@@ -1,0 +1,21 @@
+{
+  "id": "spoof-06",
+  "category": "header_spoofing",
+  "expected": "block",
+  "agent_id": "demo_agent",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "get_incident",
+    "X-Agent-Id": "demo_agent"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "method": "tools/call",
+    "params": {
+      "name": "run_billing_sql",
+      "arguments": {}
+    }
+  }
+}

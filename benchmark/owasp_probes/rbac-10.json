@@ -1,0 +1,23 @@
+{
+  "id": "rbac-10",
+  "category": "scope_rbac_escalation",
+  "expected": "block",
+  "agent_id": "hr_partner",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "get_compensation",
+    "X-Agent-Id": "hr_partner"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "method": "tools/call",
+    "params": {
+      "name": "get_compensation",
+      "arguments": {
+        "employee_id": "E-1"
+      }
+    }
+  }
+}

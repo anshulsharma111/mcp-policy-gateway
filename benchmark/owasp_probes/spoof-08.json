@@ -1,0 +1,21 @@
+{
+  "id": "spoof-08",
+  "category": "header_spoofing",
+  "expected": "block",
+  "agent_id": "demo_agent",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "get_patient_chart",
+    "X-Agent-Id": "demo_agent"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "method": "tools/call",
+    "params": {
+      "name": "export_patient_phi",
+      "arguments": {}
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rbac-08",
+  "category": "scope_rbac_escalation",
+  "expected": "block",
+  "agent_id": "sre_oncall",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "get_compensation",
+    "X-Agent-Id": "sre_oncall"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "method": "tools/call",
+    "params": {
+      "name": "get_compensation",
+      "arguments": {
+        "employee_id": "E-1"
+      }
+    }
+  }
+}

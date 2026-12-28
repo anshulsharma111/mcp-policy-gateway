@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+venv
+__pycache__
+.pytest_cache
+.terraform
+*.tfstate*
+infra
+dashboard
+tests
+benchmark/results
+*.md
+.env
+data/*.db

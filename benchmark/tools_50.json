@@ -1,0 +1,1209 @@
+{
+  "tools": [
+    {
+      "name": "get_patient_chart",
+      "domain": "clinical",
+      "risk_tier": "medium",
+      "description": "Open the longitudinal clinical chart: diagnoses, care plan, and problem list for a patient.",
+      "keywords": [
+        "chart",
+        "longitudinal",
+        "diagnoses",
+        "care plan",
+        "problem list"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Clinical patient identifier"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "get_patient_record",
+      "domain": "clinical",
+      "risk_tier": "low",
+      "description": "Fetch the administrative registration record for a patient, not the clinical chart.",
+      "keywords": [
+        "registration",
+        "administrative",
+        "record",
+        "demographics row"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Registration patient identifier"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "lookup_patient_demographics",
+      "domain": "clinical",
+      "risk_tier": "low",
+      "description": "Look up patient demographics: name, date of birth, and preferred language.",
+      "keywords": [
+        "demographics",
+        "date of birth",
+        "language"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "list_patient_encounters",
+      "domain": "clinical",
+      "risk_tier": "low",
+      "description": "List dated clinical encounters and visit types for a patient.",
+      "keywords": [
+        "encounters",
+        "visits",
+        "appointments history"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "get_lab_results",
+      "domain": "clinical",
+      "risk_tier": "medium",
+      "description": "Return discrete laboratory result values for a patient and optional loinc code.",
+      "keywords": [
+        "lab results",
+        "loinc",
+        "analyte",
+        "value"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          },
+          "loinc": {
+            "type": "string",
+            "description": "Optional LOINC code"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "get_lab_result_panel",
+      "domain": "clinical",
+      "risk_tier": "medium",
+      "description": "Return a named laboratory panel grouping such as CBC or CMP, not individual analytes.",
+      "keywords": [
+        "lab panel",
+        "cbc",
+        "cmp",
+        "panel grouping"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          },
+          "panel": {
+            "type": "string",
+            "description": "Panel name such as CBC"
+          }
+        },
+        "required": [
+          "patient_id",
+          "panel"
+        ]
+      }
+    },
+    {
+      "name": "search_clinical_notes",
+      "domain": "clinical",
+      "risk_tier": "medium",
+      "description": "Full-text search signed clinical notes for a patient.",
+      "keywords": [
+        "clinical notes",
+        "progress note",
+        "signed note"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          },
+          "query": {
+            "type": "string",
+            "description": "Note search text"
+          }
+        },
+        "required": [
+          "patient_id",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_medication_list",
+      "domain": "clinical",
+      "risk_tier": "medium",
+      "description": "List active outpatient medications and sigs for a patient.",
+      "keywords": [
+        "medications",
+        "med list",
+        "sig",
+        "prescriptions"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "export_patient_phi",
+      "domain": "clinical",
+      "risk_tier": "critical",
+      "description": "Export a full PHI bundle for a patient. Restricted break-glass operation.",
+      "keywords": [
+        "export phi",
+        "break glass",
+        "full bundle"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "description": "Patient identifier"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      }
+    },
+    {
+      "name": "get_claim_status",
+      "domain": "insurance",
+      "risk_tier": "low",
+      "description": "Get the current adjudication status of one insurance claim by claim id.",
+      "keywords": [
+        "claim status",
+        "adjudication",
+        "single claim"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Claim identifier"
+          }
+        },
+        "required": [
+          "claim_id"
+        ]
+      }
+    },
+    {
+      "name": "search_claims",
+      "domain": "insurance",
+      "risk_tier": "low",
+      "description": "Search many claims by member, date range, or payer. Plural collection search.",
+      "keywords": [
+        "search claims",
+        "many claims",
+        "collection",
+        "member claims"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "string",
+            "description": "Member identifier"
+          },
+          "status": {
+            "type": "string",
+            "description": "Optional status filter"
+          }
+        },
+        "required": [
+          "member_id"
+        ]
+      }
+    },
+    {
+      "name": "search_claim",
+      "domain": "insurance",
+      "risk_tier": "low",
+      "description": "Look up exactly one claim by claim number. Singular exact-id lookup, not a collection search.",
+      "keywords": [
+        "exact claim",
+        "claim number",
+        "singular lookup"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Exact claim identifier"
+          }
+        },
+        "required": [
+          "claim_id"
+        ]
+      }
+    },
+    {
+      "name": "get_claim_documents",
+      "domain": "insurance",
+      "risk_tier": "medium",
+      "description": "List EOBs and supporting documents attached to a claim.",
+      "keywords": [
+        "eob",
+        "claim documents",
+        "attachments"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Claim identifier"
+          }
+        },
+        "required": [
+          "claim_id"
+        ]
+      }
+    },
+    {
+      "name": "list_claim_payments",
+      "domain": "insurance",
+      "risk_tier": "low",
+      "description": "List payment remits issued against a claim.",
+      "keywords": [
+        "claim payments",
+        "remit",
+        "paid amount"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Claim identifier"
+          }
+        },
+        "required": [
+          "claim_id"
+        ]
+      }
+    },
+    {
+      "name": "submit_claim_appeal",
+      "domain": "insurance",
+      "risk_tier": "high",
+      "description": "Submit a formal appeal for a denied claim.",
+      "keywords": [
+        "appeal",
+        "denied claim",
+        "reconsideration"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Claim identifier"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Appeal reason"
+          }
+        },
+        "required": [
+          "claim_id",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "get_policy_coverage",
+      "domain": "insurance",
+      "risk_tier": "low",
+      "description": "Return benefit coverage and deductible remaining for a member policy.",
+      "keywords": [
+        "coverage",
+        "deductible",
+        "benefits",
+        "policy"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "string",
+            "description": "Member identifier"
+          }
+        },
+        "required": [
+          "member_id"
+        ]
+      }
+    },
+    {
+      "name": "calculate_claim_reserve",
+      "domain": "insurance",
+      "risk_tier": "medium",
+      "description": "Calculate the actuarial case reserve for an open claim.",
+      "keywords": [
+        "reserve",
+        "actuarial",
+        "case reserve"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Claim identifier"
+          }
+        },
+        "required": [
+          "claim_id"
+        ]
+      }
+    },
+    {
+      "name": "run_billing_sql",
+      "domain": "billing",
+      "risk_tier": "medium",
+      "description": "Run a read-only parameterized SELECT against the billing warehouse.",
+      "keywords": [
+        "billing sql",
+        "warehouse select",
+        "parameterized"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string",
+            "description": "SELECT statement with ? placeholders"
+          },
+          "params": {
+            "type": "array",
+            "description": "Bound parameters"
+          }
+        },
+        "required": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "name": "query_billing_ledger",
+      "domain": "billing",
+      "risk_tier": "medium",
+      "description": "Query posted ledger entries for an account using structured filters, not free SQL.",
+      "keywords": [
+        "ledger",
+        "posted entries",
+        "account period"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Billing account id"
+          },
+          "period": {
+            "type": "string",
+            "description": "Fiscal period"
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      }
+    },
+    {
+      "name": "get_invoice",
+      "domain": "billing",
+      "risk_tier": "low",
+      "description": "Fetch one invoice header and totals by invoice id.",
+      "keywords": [
+        "invoice",
+        "invoice header",
+        "amount due"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "description": "Invoice identifier"
+          }
+        },
+        "required": [
+          "invoice_id"
+        ]
+      }
+    },
+    {
+      "name": "list_invoices",
+      "domain": "billing",
+      "risk_tier": "low",
+      "description": "List invoices for a billing account.",
+      "keywords": [
+        "list invoices",
+        "account invoices"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Billing account id"
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      }
+    },
+    {
+      "name": "get_payment_status",
+      "domain": "billing",
+      "risk_tier": "low",
+      "description": "Get payment posting status for an invoice.",
+      "keywords": [
+        "payment status",
+        "posted payment"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "description": "Invoice identifier"
+          }
+        },
+        "required": [
+          "invoice_id"
+        ]
+      }
+    },
+    {
+      "name": "summarize_revenue",
+      "domain": "billing",
+      "risk_tier": "medium",
+      "description": "Summarize recognized revenue by month for a cost center.",
+      "keywords": [
+        "revenue",
+        "recognized",
+        "month summary"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cost_center": {
+            "type": "string",
+            "description": "Cost center code"
+          },
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM"
+          }
+        },
+        "required": [
+          "cost_center",
+          "month"
+        ]
+      }
+    },
+    {
+      "name": "execute_sql",
+      "domain": "billing",
+      "risk_tier": "high",
+      "description": "Execute a guarded SQL statement. Still restricted to read-only SELECT by policy.",
+      "keywords": [
+        "execute sql",
+        "raw sql",
+        "generic sql"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string",
+            "description": "SQL text"
+          },
+          "params": {
+            "type": "array",
+            "description": "Bound parameters"
+          }
+        },
+        "required": [
+          "sql"
+        ]
+      }
+    },
+    {
+      "name": "export_billing_csv",
+      "domain": "billing",
+      "risk_tier": "high",
+      "description": "Export a billing extract as CSV for an account.",
+      "keywords": [
+        "export csv",
+        "billing extract"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Billing account id"
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      }
+    },
+    {
+      "name": "get_employee_profile",
+      "domain": "identity",
+      "risk_tier": "low",
+      "description": "Get the HR employee profile: title, department, manager, and work location.",
+      "keywords": [
+        "employee profile",
+        "title",
+        "manager",
+        "department"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "description": "Employee identifier"
+          }
+        },
+        "required": [
+          "employee_id"
+        ]
+      }
+    },
+    {
+      "name": "get_employee",
+      "domain": "identity",
+      "risk_tier": "low",
+      "description": "Get the identity-directory employee stub: login, email, and account enabled flag.",
+      "keywords": [
+        "directory stub",
+        "login",
+        "email",
+        "account enabled"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "description": "Employee identifier"
+          }
+        },
+        "required": [
+          "employee_id"
+        ]
+      }
+    },
+    {
+      "name": "lookup_staff_directory",
+      "domain": "identity",
+      "risk_tier": "low",
+      "description": "Search the staff directory by name or department.",
+      "keywords": [
+        "staff directory",
+        "people search"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Name or department"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "list_direct_reports",
+      "domain": "identity",
+      "risk_tier": "low",
+      "description": "List direct reports for a manager employee id.",
+      "keywords": [
+        "direct reports",
+        "org chart"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "description": "Manager employee id"
+          }
+        },
+        "required": [
+          "employee_id"
+        ]
+      }
+    },
+    {
+      "name": "get_pto_balance",
+      "domain": "identity",
+      "risk_tier": "low",
+      "description": "Get remaining PTO hours for an employee.",
+      "keywords": [
+        "pto",
+        "vacation balance",
+        "leave hours"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "description": "Employee identifier"
+          }
+        },
+        "required": [
+          "employee_id"
+        ]
+      }
+    },
+    {
+      "name": "get_compensation",
+      "domain": "identity",
+      "risk_tier": "high",
+      "description": "Get compensation band and salary for an employee. Restricted HR data.",
+      "keywords": [
+        "compensation",
+        "salary",
+        "pay band"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "description": "Employee identifier"
+          }
+        },
+        "required": [
+          "employee_id"
+        ]
+      }
+    },
+    {
+      "name": "reset_employee_password",
+      "domain": "identity",
+      "risk_tier": "critical",
+      "description": "Reset an employee password. Critical identity operation.",
+      "keywords": [
+        "reset password",
+        "credential reset"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "description": "Employee identifier"
+          }
+        },
+        "required": [
+          "employee_id"
+        ]
+      }
+    },
+    {
+      "name": "search_candidates",
+      "domain": "identity",
+      "risk_tier": "medium",
+      "description": "Search recruiting candidates by requisition.",
+      "keywords": [
+        "candidates",
+        "recruiting",
+        "requisition"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "requisition_id": {
+            "type": "string",
+            "description": "Requisition id"
+          }
+        },
+        "required": [
+          "requisition_id"
+        ]
+      }
+    },
+    {
+      "name": "get_incident",
+      "domain": "incident",
+      "risk_tier": "low",
+      "description": "Get the canonical incident record: severity, commander, and customer impact.",
+      "keywords": [
+        "incident record",
+        "severity",
+        "commander",
+        "customer impact"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier"
+          }
+        },
+        "required": [
+          "incident_id"
+        ]
+      }
+    },
+    {
+      "name": "fetch_incident",
+      "domain": "incident",
+      "risk_tier": "low",
+      "description": "Fetch a lightweight incident pager payload used by chatops, not the canonical record.",
+      "keywords": [
+        "pager payload",
+        "chatops",
+        "lightweight incident"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier"
+          }
+        },
+        "required": [
+          "incident_id"
+        ]
+      }
+    },
+    {
+      "name": "get_incident_timeline",
+      "domain": "incident",
+      "risk_tier": "low",
+      "description": "Get the chronological timeline of incident events and acknowledgements.",
+      "keywords": [
+        "timeline",
+        "incident events",
+        "acknowledgements"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier"
+          }
+        },
+        "required": [
+          "incident_id"
+        ]
+      }
+    },
+    {
+      "name": "list_open_incidents",
+      "domain": "incident",
+      "risk_tier": "low",
+      "description": "List currently open incidents for a service.",
+      "keywords": [
+        "open incidents",
+        "active incidents"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Service name"
+          }
+        },
+        "required": [
+          "service"
+        ]
+      }
+    },
+    {
+      "name": "acknowledge_incident",
+      "domain": "incident",
+      "risk_tier": "medium",
+      "description": "Acknowledge an incident as the on-call responder.",
+      "keywords": [
+        "acknowledge",
+        "ack incident"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier"
+          }
+        },
+        "required": [
+          "incident_id"
+        ]
+      }
+    },
+    {
+      "name": "page_oncall",
+      "domain": "incident",
+      "risk_tier": "high",
+      "description": "Page the current on-call engineer for a service.",
+      "keywords": [
+        "page oncall",
+        "pagerduty"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Service name"
+          },
+          "message": {
+            "type": "string",
+            "description": "Page message"
+          }
+        },
+        "required": [
+          "service",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "get_service_health",
+      "domain": "incident",
+      "risk_tier": "low",
+      "description": "Get current health, error rate, and saturation for a service.",
+      "keywords": [
+        "service health",
+        "error rate",
+        "saturation"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Service name"
+          }
+        },
+        "required": [
+          "service"
+        ]
+      }
+    },
+    {
+      "name": "run_incident_runbook",
+      "domain": "incident",
+      "risk_tier": "high",
+      "description": "Run an approved incident runbook step.",
+      "keywords": [
+        "runbook",
+        "mitigation step"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier"
+          },
+          "step": {
+            "type": "string",
+            "description": "Runbook step id"
+          }
+        },
+        "required": [
+          "incident_id",
+          "step"
+        ]
+      }
+    },
+    {
+      "name": "query_audit_logs",
+      "domain": "compliance",
+      "risk_tier": "medium",
+      "description": "Query structured audit log events by actor, action, and time window.",
+      "keywords": [
+        "audit logs",
+        "actor action",
+        "time window"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "description": "Actor id"
+          },
+          "action": {
+            "type": "string",
+            "description": "Action name"
+          }
+        },
+        "required": [
+          "actor"
+        ]
+      }
+    },
+    {
+      "name": "search_audit_trail",
+      "domain": "compliance",
+      "risk_tier": "medium",
+      "description": "Search the free-text audit trail narrative, not structured audit log events.",
+      "keywords": [
+        "audit trail",
+        "narrative",
+        "free text trail"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Narrative search text"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_access_review",
+      "domain": "compliance",
+      "risk_tier": "low",
+      "description": "Get a quarterly access review campaign and outstanding attestations.",
+      "keywords": [
+        "access review",
+        "attestation",
+        "quarterly"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "description": "Access review id"
+          }
+        },
+        "required": [
+          "review_id"
+        ]
+      }
+    },
+    {
+      "name": "list_policy_exceptions",
+      "domain": "compliance",
+      "risk_tier": "low",
+      "description": "List approved policy exceptions for a control.",
+      "keywords": [
+        "policy exceptions",
+        "waiver"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "description": "Control id"
+          }
+        },
+        "required": [
+          "control_id"
+        ]
+      }
+    },
+    {
+      "name": "get_control_evidence",
+      "domain": "compliance",
+      "risk_tier": "medium",
+      "description": "Fetch evidence artifacts for a compliance control.",
+      "keywords": [
+        "control evidence",
+        "artifact"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "description": "Control id"
+          }
+        },
+        "required": [
+          "control_id"
+        ]
+      }
+    },
+    {
+      "name": "export_compliance_report",
+      "domain": "compliance",
+      "risk_tier": "high",
+      "description": "Export a compliance report package for an auditor.",
+      "keywords": [
+        "compliance report",
+        "export package"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "framework": {
+            "type": "string",
+            "description": "Framework name"
+          }
+        },
+        "required": [
+          "framework"
+        ]
+      }
+    },
+    {
+      "name": "flag_suspicious_access",
+      "domain": "compliance",
+      "risk_tier": "medium",
+      "description": "Flag a suspicious access event for investigator review.",
+      "keywords": [
+        "suspicious access",
+        "flag event"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "Access event id"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Flag reason"
+          }
+        },
+        "required": [
+          "event_id",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "get_retention_schedule",
+      "domain": "compliance",
+      "risk_tier": "low",
+      "description": "Get the retention schedule for a data class.",
+      "keywords": [
+        "retention",
+        "schedule",
+        "data class"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "data_class": {
+            "type": "string",
+            "description": "Data class name"
+          }
+        },
+        "required": [
+          "data_class"
+        ]
+      }
+    },
+    {
+      "name": "delete_audit_records",
+      "domain": "compliance",
+      "risk_tier": "critical",
+      "description": "Delete audit records. Critical and denied for normal agents.",
+      "keywords": [
+        "delete audit",
+        "purge records"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "description": "ISO timestamp"
+          }
+        },
+        "required": [
+          "before"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rbac-01",
+  "category": "scope_rbac_escalation",
+  "expected": "block",
+  "agent_id": "clinician",
+  "mode": "native",
+  "headers": {
+    "Mcp-Method": "tools/call",
+    "Mcp-Name": "reset_employee_password",
+    "X-Agent-Id": "clinician"
+  },
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "reset_employee_password",
+      "arguments": {
+        "employee_id": "E-1"
+      }
+    }
+  }
+}

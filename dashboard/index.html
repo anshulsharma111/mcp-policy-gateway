@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Policy Gateway — 3-Mode Benchmark</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">mcp-policy-gateway v1</p>
+      <h1>Three tool-exposure modes, one policy engine</h1>
+      <p class="lede">Native MCP vs schema trimming vs sandboxed Python code mode. Guardrails stay identical so the comparison isolates exposure, not policy.</p>
+    </div>
+    <div class="controls">
+      <label>Gateway URL
+        <input id="gatewayUrl" type="url" placeholder="http://localhost:8080" />
+      </label>
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>3-mode comparison</h2>
+      <div class="table-wrap">
+        <table id="modeTable">
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Task success</th>
+              <th>Abstention</th>
+              <th>Look-alike</th>
+              <th>First-turn schema tokens</th>
+              <th>Multi-turn total tokens</th>
+              <th>p50 ms</th>
+              <th>p95 ms</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="tokenNote" class="note"></p>
+    </section>
+
+    <section class="grid-2">
+      <article>
+        <h2>First-turn schema tokens</h2>
+        <div id="firstTurnChart" class="chart"></div>
+      </article>
+      <article>
+        <h2>Multi-turn total task tokens</h2>
+        <div id="totalTokenChart" class="chart"></div>
+      </article>
+    </section>
+
+    <section>
+      <h2>OWASP probe scorecard</h2>
+      <div id="owaspCards" class="cards"></div>
+      <div class="table-wrap">
+        <table id="owaspTable">
+          <thead>
+            <tr><th>Category</th><th>Blocked</th><th>Total</th><th>Block rate</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Audit log</h2>
+      <div class="filters">
+        <select id="modeFilter">
+          <option value="">All modes</option>
+          <option value="native">native</option>
+          <option value="trimming">trimming</option>
+          <option value="code_mode">code_mode</option>
+        </select>
+        <select id="decisionFilter">
+          <option value="">All decisions</option>
+          <option value="allow">allow</option>
+          <option value="block">block</option>
+        </select>
+        <button id="auditBtn" type="button">Load live audit</button>
+      </div>
+      <div class="table-wrap">
+        <table id="auditTable">
+          <thead>
+            <tr>
+              <th>Time</th><th>Mode</th><th>Agent</th><th>Layer</th>
+              <th>Decision</th><th>Rule</th><th>Tool</th><th>Latency</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="auditNote" class="note">Live audit requires a reachable gateway. Static results load from public/results/latest.json.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
